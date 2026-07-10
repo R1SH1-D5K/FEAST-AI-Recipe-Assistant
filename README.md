@@ -185,4 +185,4 @@ pytest test_full_integration.py
 
 ## 📄 License
 
-No license file is currently included in this repository. Add one (e.g. MIT) if you intend for others to reuse this code.
+This project is licensed under the [MIT License](LICENSE).
