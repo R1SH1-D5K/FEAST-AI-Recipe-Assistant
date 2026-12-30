@@ -1,189 +1,147 @@
 "use client"
 
 import { useState } from "react"
-import { Clock, Users, Flame, ExternalLink, ChefHat, Check } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import type { Recipe } from "@/lib/types"
+import { AlertTriangle, Check, Clock, ExternalLink, Minus, Play, Plus, Users } from "lucide-react"
+import { RecipeImage } from "@/components/recipe-image"
+import { amount } from "@/lib/scale"
+import type { Preferences, Recipe } from "@/lib/types"
+import { cn, label } from "@/lib/utils"
 
-interface FullRecipeCardProps {
-  recipe: Recipe
-}
+const TABS = ["ingredients", "steps", "nutrition"] as const
+const NOT_ALLERGENS = ["meat", "pork", "beef", "alcohol", "animal", "animal_product"]
 
-export function FullRecipeCard({ recipe }: FullRecipeCardProps) {
-  const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set())
-  const [activeTab, setActiveTab] = useState<"ingredients" | "instructions" | "nutrition">("ingredients")
+export function FullRecipeCard({ recipe, preferences }: { recipe: Recipe; preferences: Preferences }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("ingredients")
+  const [checked, setChecked] = useState<Set<number>>(new Set())
+  const [servings, setServings] = useState(recipe.servings ?? 0)
+  const factor = recipe.servings ? servings / recipe.servings : 1
 
-  const toggleIngredient = (index: number) => {
-    setCheckedIngredients((prev) => {
-      const next = new Set(prev)
-      if (next.has(index)) {
-        next.delete(index)
-      } else {
-        next.add(index)
-      }
+  const allergens = (tags: string[]) => tags.filter((t) => !NOT_ALLERGENS.includes(t)).map(label).join(", ")
+  const conflicts = [
+    ...preferences.allergies.filter((a) => recipe.contains.includes(a)).map((a) => `contains ${label(a)}`),
+    ...preferences.allergies.filter((a) => recipe.may_contain.includes(a)).map((a) => `may contain ${label(a)}`),
+    ...preferences.diets.filter((d) => !recipe.diets.includes(d)).map((d) => `isn't ${d}`),
+  ]
+
+  const toggle = (index: number) =>
+    setChecked((old) => {
+      const next = new Set(old)
+      if (!next.delete(index)) next.add(index)
       return next
     })
-  }
-
-  const instructions = Array.isArray(recipe.instructions)
-    ? recipe.instructions
-    : recipe.instructions.split(/\n+/).filter(Boolean)
 
   return (
-    <Card className="w-full max-w-[520px] overflow-hidden border-white/10 bg-[#12151a] shadow-xl shadow-black/30">
-      <div className="relative aspect-[16/9] overflow-hidden flex-shrink-0">
-        <img
-          src={recipe.image_url || `/placeholder.svg?height=192&width=500&query=${encodeURIComponent(recipe.title)}`}
-          alt={recipe.title}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#12151a] via-[#12151a]/60 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-5">
-          <h3 className="text-xl font-heading font-bold text-foreground text-balance mb-3 leading-tight">{recipe.title}</h3>
-          <div className="flex flex-wrap gap-2">
-            {recipe.cuisine && <Badge className="bg-primary/20 text-primary border-0 font-medium">{recipe.cuisine}</Badge>}
-            {recipe.tags?.slice(0, 2).map((tag) => (
-              <Badge key={tag} variant="outline" className="border-white/10 text-muted-foreground bg-white/5">
-                {tag}
-              </Badge>
-            ))}
-          </div>
+    <article className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-white/10 bg-[#12151a] shadow-xl shadow-black/30">
+      <div className="relative aspect-[16/9]">
+        <RecipeImage src={recipe.image_url} alt={recipe.title} />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#12151a] via-[#12151a]/50 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5">
+          <p className="text-xs font-medium text-primary mb-1">{recipe.cuisine}</p>
+          <h3 className="text-2xl font-heading font-bold leading-tight text-balance">{recipe.title}</h3>
         </div>
       </div>
 
-      <div className="flex items-center gap-6 px-5 py-3 border-b border-white/5 bg-white/5">
-        {recipe.cooking_time && (
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="w-4 h-4 text-primary" />
-            <span className="text-foreground/90">{recipe.cooking_time} min</span>
-          </div>
+      {conflicts.length > 0 && (
+        <p role="alert" className="flex gap-2 bg-red-500/15 text-red-200 text-sm px-5 py-3">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> Not for you: this recipe {conflicts.join(", ")}.
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 text-sm bg-white/5 empty:hidden">
+        {recipe.total_minutes != null && (
+          <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" />{recipe.total_minutes} min</span>
         )}
-        {recipe.servings && (
-          <div className="flex items-center gap-2 text-sm">
-            <Users className="w-4 h-4 text-primary" />
-            <span className="text-foreground/90">{recipe.servings} servings</span>
-          </div>
+        {recipe.servings != null && (
+          <span className="flex items-center gap-1">
+            <Users className="w-4 h-4 text-primary mr-1" />
+            <button onClick={() => setServings(Math.max(1, servings - 1))} disabled={servings <= 1} aria-label="Fewer servings"
+              className="p-1 rounded-md hover:bg-white/10 disabled:opacity-30"><Minus className="w-3.5 h-3.5" /></button>
+            <span className="tabular-nums" aria-live="polite">{servings} {servings === 1 ? "serving" : "servings"}</span>
+            <button onClick={() => setServings(Math.min(24, servings + 1))} disabled={servings >= 24} aria-label="More servings"
+              className="p-1 rounded-md hover:bg-white/10 disabled:opacity-30"><Plus className="w-3.5 h-3.5" /></button>
+          </span>
         )}
-        {recipe.nutrition?.calories && (
-          <div className="flex items-center gap-2 text-sm">
-            <Flame className="w-4 h-4 text-primary" />
-            <span className="text-foreground/90">{recipe.nutrition.calories} cal</span>
-          </div>
-        )}
+        {recipe.difficulty && <span className="capitalize text-muted-foreground">{recipe.difficulty}</span>}
       </div>
 
-      <div className="flex gap-1 px-4 pt-3 border-b border-white/5">
-        {(["ingredients", "instructions", "nutrition"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition-all duration-200 ${
-              activeTab === tab 
-                ? "bg-white/10 text-foreground border-b-2 border-primary" 
-                : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-            }`}
-          >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+      <div role="tablist" className="flex gap-1 px-4 pt-3 border-b border-white/5">
+        {TABS.filter((t) => t !== "nutrition" || recipe.nutrition).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={cn("px-4 py-2.5 text-sm font-medium capitalize border-b-2 transition-colors",
+              tab === t ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+            {t}
           </button>
         ))}
       </div>
 
-      <CardContent className="p-4 h-[280px] overflow-y-auto scrollbar-thin">
-        {activeTab === "ingredients" && (
-          <div className="space-y-2">
-            {recipe.ingredients.map((ingredient, index) => (
-              <button
-                key={index}
-                onClick={() => toggleIngredient(index)}
-                className={`w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-all duration-200 text-left ${
-                  checkedIngredients.has(index) ? "opacity-50" : ""
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-colors ${
-                    checkedIngredients.has(index) ? "bg-primary border-primary" : "border-border"
-                  }`}
-                >
-                  {checkedIngredients.has(index) && <Check className="w-3 h-3 text-primary-foreground" />}
-                </div>
-                <span
-                  className={`text-sm ${checkedIngredients.has(index) ? "line-through text-muted-foreground" : ""}`}
-                >
-                  {ingredient.original || `${ingredient.quantity} ${ingredient.unit} ${ingredient.name}`}
-                </span>
-              </button>
-            ))}
-            {recipe.missing_ingredients && recipe.missing_ingredients.length > 0 && (
-              <div className="mt-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <p className="text-sm font-medium text-destructive mb-2">Missing Ingredients:</p>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  {recipe.missing_ingredients.map((item, i) => (
-                    <li key={i}>• {item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+      <div className="p-4">
+        {tab === "ingredients" && (
+          <ul>
+            {recipe.ingredients.map((item, index) => {
+              const done = checked.has(index)
+              const measure = amount(item, factor)
+              return (
+                <li key={index}>
+                  <button onClick={() => toggle(index)} aria-pressed={done}
+                    className={cn("w-full flex items-start gap-3 px-2 py-2 rounded-lg text-left text-sm hover:bg-white/5", done && "opacity-50 line-through")}>
+                    <span className={cn("mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0", done ? "bg-primary border-primary" : "border-white/25")}>
+                      {done && <Check className="w-3 h-3 text-primary-foreground" />}
+                    </span>
+                    <span>
+                      {measure && <span className="font-medium">{measure} </span>}
+                      {item.name}
+                      {item.note && item.scaling && <span className="text-muted-foreground"> · {item.note}</span>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         )}
-
-        {activeTab === "instructions" && (
-          <div className="space-y-4">
-            {instructions.map((step, index) => (
-              <div key={index} className="flex gap-4">
-                <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center text-sm font-bold shrink-0">
-                  {index + 1}
-                </div>
-                <p className="text-sm text-foreground/90 pt-1 leading-relaxed">{step}</p>
-              </div>
+        {tab === "steps" && (
+          <ol className="space-y-4 px-2 py-1">
+            {recipe.steps.map((step, index) => (
+              <li key={index} className="flex gap-4">
+                <span className="text-primary font-heading font-bold text-lg leading-6 w-5 shrink-0 text-right">{index + 1}</span>
+                <p className="text-sm leading-relaxed">{step}</p>
+              </li>
             ))}
-          </div>
+            {factor !== 1 && <li className="text-xs text-muted-foreground">Amounts mentioned in the steps are for {recipe.servings} servings.</li>}
+          </ol>
         )}
-
-        {activeTab === "nutrition" && (
+        {tab === "nutrition" && recipe.nutrition && (
           <>
-            {recipe.nutrition ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <NutritionItem label="Calories" value={recipe.nutrition.calories} unit="kcal" />
-                <NutritionItem label="Protein" value={recipe.nutrition.protein} unit="g" />
-                <NutritionItem label="Carbs" value={recipe.nutrition.carbs} unit="g" />
-                <NutritionItem label="Fat" value={recipe.nutrition.fat} unit="g" />
-                {recipe.nutrition.fiber && <NutritionItem label="Fiber" value={recipe.nutrition.fiber} unit="g" />}
-                {recipe.nutrition.sugar && <NutritionItem label="Sugar" value={recipe.nutrition.sugar} unit="g" />}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                <ChefHat className="w-10 h-10 mb-3 opacity-30" />
-                <p className="text-sm">Nutrition info not available</p>
-              </div>
-            )}
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {([["Calories", recipe.nutrition.calories, "kcal"], ["Protein", recipe.nutrition.protein, "g"],
+                ["Carbs", recipe.nutrition.carbs, "g"], ["Fat", recipe.nutrition.fat, "g"]] as const).map(([name, value, unit]) => (
+                <div key={name} className="p-3 rounded-xl bg-white/5 text-center">
+                  <dd className="text-xl font-heading font-bold">{Math.round(value)}<span className="text-xs font-sans font-normal"> {unit}</span></dd>
+                  <dt className="text-xs text-muted-foreground">{name}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs text-muted-foreground mt-3">Per serving, estimated from the ingredients.</p>
           </>
         )}
-      </CardContent>
+      </div>
 
-      {recipe.source_url && (
-        <div className="px-4 pb-4">
-          <Button variant="outline" className="w-full bg-transparent border-border" asChild>
-            <a href={recipe.source_url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="w-4 h-4 mr-2" />
-              View Original Recipe
+      <footer className="px-5 py-4 border-t border-white/5 text-xs text-muted-foreground space-y-2">
+        {allergens(recipe.contains) && <p><span className="text-foreground">Contains:</span> {allergens(recipe.contains)}</p>}
+        {allergens(recipe.may_contain) && <p><span className="text-foreground">May contain:</span> {allergens(recipe.may_contain)}</p>}
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {recipe.source_url && (
+            <a href={recipe.source_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 underline hover:text-foreground">
+              Recipe: {recipe.source} <ExternalLink className="w-3 h-3" />
             </a>
-          </Button>
+          )}
+          {recipe.video_url && (
+            <a href={recipe.video_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 underline hover:text-foreground">
+              Watch video <Play className="w-3 h-3" />
+            </a>
+          )}
+          {recipe.image_credit && <span>Photo: {recipe.image_credit}</span>}
         </div>
-      )}
-    </Card>
-  )
-}
-
-function NutritionItem({ label, value, unit }: { label: string; value: number; unit: string }) {
-  return (
-    <div className="p-3 rounded-xl bg-muted/30 text-center">
-      <p className="text-xl font-heading font-bold text-foreground">{value}</p>
-      <p className="text-xs text-muted-foreground">
-        {unit} {label}
-      </p>
-    </div>
+      </footer>
+    </article>
   )
 }

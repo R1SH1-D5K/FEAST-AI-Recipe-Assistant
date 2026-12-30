@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0
+model2vec>=0.4   # only for scripts/build_semantic.py

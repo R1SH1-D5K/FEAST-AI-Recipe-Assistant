@@ -1,0 +1,140 @@
+# Ingredient lexicon used by allergens.py
+#
+#   tags : phrase, phrase, ...
+#
+# Longest phrase wins, so "coconut milk" is matched before "milk".
+# A tag ending in "?" means "often contains / depends on the brand". It is
+# treated exactly like a definite match when filtering for an allergy.
+# "safe" phrases carry no tags. "word" lists descriptors that say nothing about
+# allergens. Any word that is in neither makes the ingredient "unclassified",
+# and the recipe is then hidden from anyone with an allergy.
+
+# --- gluten ---------------------------------------------------------------
+gluten : flour, wheat, bread, breadcrumb, bun, baguette, ciabatta, toast, crouton, pita, pide, naan, roti, paratha, flatbread, lavash, somun, corek, fatir, taboon, loaf, tortilla wrap, chapati, focaccia, brioche, sourdough, rye, malt, malt vinegar, maltose syrup, barley, bulgur, bulgur wheat, cracked wheat, dzavar, semolina, couscous, freekeh, farro, spelt, seitan, panko, panko breadcrumb, kama flour, mixed grain, mantou bun, bran bors, bran, sevaiiya, vermicelli, macaroni, spaghetti, linguine, bucatini, paccheri, penne, rigate, rigatoni, farfalle, lasagne, lasagna, lasagne sheet, noodle, wheat noodle, ramen, ramen noodle, udon, udon noodle, empanada disc, whole wheat, tempura flour, bread roll, dough, country bread
+gluten egg? : pasta, bowtie pasta, small pasta, fettuccine, tagliatelle, gnocchi, wonton skin, wonton, egg roll wrapper, hot dog bun, dumpling wrapper, cuban bread, white bread mix
+gluten egg : egg noodle
+gluten dairy? : puff pastry, shortcrust pastry, ready rolled shortcrust pastry, pastry, filo, filo pastry, phyllo, phyllo dough, yufka, warqa, malsouka, filo sheet, kataifi pastry, kataifi, pretzel, english muffin, muffin
+gluten dairy egg? : knafeh
+gluten dairy? egg? soy? tree_nut? : biscuit, cookie, maria cookie, digestive, digestive biscuit, graham cracker, graham cracker crumb, cracker, oyster cracker, milk biscuit, cake, gingerbread, waffle, pancake, flour for pancake
+gluten egg dairy? soy? : savoiardi, ladyfinger, sponge finger
+gluten soy dairy? tree_nut? : oreo cream biscuit, oreo
+gluten? soy? : cornflake, grape nut cereal, rice krispy
+gluten? : oat, oatmeal, porridge oat, rolled oat, ground oat, granola, farine, injera, tenkasu, tempura scrap, corn bread, cornbread, baking powder, curry sauce, rice flour pancake, arepa, cassava dough
+gluten dairy? egg? : tenkasu tempura scrap, corn bread
+gluten alcohol : beer, dark beer, dark belgian beer, pale beer, lager, stout, ale, guinness
+gluten sesame? : sesame seed burger bun, burger bun, bagel
+
+# --- dairy ----------------------------------------------------------------
+dairy : milk, butter, cream, buttermilk, yoghurt, yogurt, greek yogurt, kefir, katyk, matsoni, matsun, suzma, skyr, quark, curd, cheese, cheddar, cheddar cheese, mozzarella, feta, brie, stilton, gouda, gruyere, emmental, emmentaler, emmentaler cheese, bergkase, halloumi, paneer, ricotta, mascarpone, fior di latte mozzarella, queso fresco, akkawi, ayib, bryndza, brynza, kajmak, kashkaval, njegusi, cuajada cheese, datshi, gjize, suluguni, jameed, qurut, malai, custard, ghee, clarified butter, niter kibbeh spiced butter, condensed milk, sweetened condensed milk, evaporated milk, milk powder, creme fraiche, clotted cream, soured cream, sour cream, single cream, double cream, whipping cream, heavy cream, fromage frais, dulce de leche, catupiry, cream cheese, cottage cheese, goat cheese, monterey jack cheese, colby jack cheese, swiss cheese, panquehue cheese, oaxaca cheese, natilla, liquid cheese, vasterbottensost cheese, vacherin fribourgeois, manchego, unsalted butter, salted butter, sweet quark, strained yoghurt, whey, sour milk
+dairy animal : parmesan, parmesan cheese, parmigiano reggiano, pecorino, pecorino romano, kefalotyri, grana padano, grated hard cheese
+dairy egg? : ice cream, custard powder, garlic yoghurt, blue cheese dip, soured cream and chive dip
+dairy soy? tree_nut? : milk chocolate, white chocolate, white chocolate chip, chocolate chip
+dairy? soy? tree_nut? gluten? : chocolate, dark chocolate, dark chocolate chip, plain chocolate
+dairy egg soy tree_nut? peanut? gluten? : mars bar
+dairy? soy? : margarine, caramel sauce, toffee popcorn
+dairy? : caramel, shortening, dairy
+dairy soy? : toffee
+gluten? dairy? tree_nut? : nougatine
+
+# --- egg ------------------------------------------------------------------
+egg : egg, yolk, egg yolk, egg white, whole egg, egg wash, meringue, meringue nest, free range egg
+egg mustard? : mayonnaise, aioli, smoky aioli
+egg soy? mustard? fish? : japanese mayonnaise
+egg mustard? celery? dairy? : coleslaw
+gluten egg soy? sesame? meat? shellfish? : egg roll
+egg tree_nut? : nougat
+
+# --- peanut / tree nut ----------------------------------------------------
+peanut : peanut, peanut butter, peanut oil, peanut paste, ground nut oil, groundnut, groundnut oil, roasted peanut
+peanut gluten dairy? egg? : peanut cookie
+peanut dairy? tree_nut? : peanut brittle
+tree_nut : almond, almond essence, almond extract, almond flour, almond milk, almond paste, marzipan, cashew, cashew nut, hazelnut, hazlenut, walnut, walnut halve, pecan, pecan nut, pistachio, pistachio paste, macadamia, candlenut, brazil nut, praline, pine nut, chestnut, cooked chestnut, frangipane, amaretto, nutella
+tree_nut peanut : nut, mixed nut
+tree_nut? : mahleb, mahlab, turkish delight
+
+# --- soy ------------------------------------------------------------------
+soy : tofu, firm tofu, silken tofu, soft tofu, marinated tofu, fried tofu puff, tempeh, soybean, soya bean, soya milk, soybean sprout, edamame, fermented black bean, soya, soy
+soy gluten : soy sauce, dark soy sauce, light soy sauce, kecap manis, black vinegar for dipping
+soy gluten? : miso paste, miso, gochujang, doubanjiang, chilli bean paste, tamari
+soy gluten sesame? peanut? : hoisin sauce, duck sauce
+soy gluten? fish? celery? : okonomi sauce
+soy fish gluten? : steamed fish soy sauce
+soy gluten? sesame? : plum sauce, teriyaki sauce, teriyaki
+soy? milk? : vegan butter
+
+# --- fish / shellfish -----------------------------------------------------
+fish : fish, fish fillet, white fish, firm white fish, oily fish, white fish fillet, sashimi grade white fish, anchovy, anchovy fillet, dried anchovy, salmon, salmon fillet, tuna, tinned tuna, cod, cod fillet, salt cod, codfish bulljaw, haddock, hake, monkfish, barramundi, sea bass, bream, sea bream, dorado, grouper, red snapper, tilapia, carp, pike perch, nile perch, trout, rainbow trout, mackerel, sardine, pilchard, herring, pickled herring, hilsa, whitebait, whitefish, catfish, rockfish, stockfish, smoked fish, dried fish, small river fish, maldive fish, roe, milt, caviar, bonito flake, katsuobushi, dashi, padaek, fish stock, smoked salmon, smoked haddock
+fish shellfish? : fish sauce, thai fish sauce, prahok
+fish egg? gluten? soy? shellfish? : kamaboko fish cake, fish cake
+fish gluten? soy? celery? mustard? : worcestershire sauce
+shellfish : shrimp, prawn, king prawn, tiger prawn, crab, crab meay, mud crab, lobster, crayfish, ground crayfish, dried shrimp, shrimp paste, bagoong shrimp paste, belacan, belacan shrimp paste, terasi shrimp paste, clam, cockle, mussel, oyster, conch, squid, baby squid, octopus, cuttlefish, cuttlefish ink, scallop, langoustine, snail
+shellfish fish : seafood, frozen seafood mix
+shellfish fish celery? gluten? : seafood stock
+shellfish celery? gluten? : shrimp stock, prawn stock
+shellfish soy gluten : oyster sauce
+shellfish fish peanut? : shito sauce
+shellfish fish? soy? : thai chilli jam
+shellfish? fish? : sambal, sambal paste, thai green curry paste, thai red curry paste, red curry paste, green curry paste, curry paste, over fermented kimchi, kimchi
+shellfish? fish? peanut? : panang curry paste, massaman curry paste
+
+# --- sesame / mustard / celery --------------------------------------------
+sesame : sesame, sesame seed, sesame oil, sesame seed oil, tahini, tahini paste, hummus
+sesame soy? gluten? peanut? : chinese sesame sauce
+sesame? gluten? : falafel
+sesame? tree_nut? peanut? : seed
+mustard : mustard, dijon mustard, english mustard, wholegrain mustard, medium mustard, mustard powder, ground mustard, mustard seed, mustard oil, mustard green, pickled mustard green
+mustard? : gundruk, curry powder, durban curry powder, jamaican curry powder, roasted curry powder, madras paste, amba, vinaigrette dressing, dill pickle, gherkin, pickled cucumber, brined cucumber, cucumber brine, pickle juice, biryani masala, char masala
+celery : celery, celeriac, celery salt, celery stick, celery leaf
+celery? mustard? gluten? : seasoning, all purpose seasoning, cajun, fajita seasoning, jerk, italian seasoning, green seasoning, sazon, sazon goya with azafran, bizar spice mix, spice mix
+celery? : ketchup, tomato ketchup, bouquet garni, dried herb, herb, vegetable, mixed vegetable, raw vegetable, roasted vegetable, stir fry vegetable, salsa lizano, tomato sauce, enchilada sauce
+
+# --- stock ----------------------------------------------------------------
+celery? gluten? : stock, broth, vegetable stock, cold stock, hot vegetable stock
+celery? gluten? soy? dairy? : bouillon cube, stock cube, vegetable stock cube, bouillon
+meat celery? gluten? : chicken stock, meat broth, meat stock, lamb stock, lamb broth, veal stock, chicken stock water
+meat celery? gluten? soy? dairy? : chicken stock cube, chicken bouillon powder, meat gravy
+beef meat celery? gluten? : beef stock, unsalted beef stock, hot beef stock, beef broth
+beef meat celery? gluten? soy? dairy? : beef stock cube, beef stock concentrate, beef gravy
+
+# --- meat (used for diets and for "no pork" style requests) ---------------
+beef meat : beef, steak, brisket, sirloin, oxtail, flank, skirty steak, skirt, feather blade beef, chuck, bavette, minced beef, ground beef, fillet of steak
+pork meat : pork, bacon, bacon lardon, lardon, ham, deli ham, prosciutto, pancetta, guanciale, jamon iberico, serrano ham, parma ham, aged salo, cured pork belly, pig trotter, lard, rendered pork fat, pork fat, gammon
+pork meat gluten? dairy? mustard? celery? soy? : sausage, chorizo, chorizo sausage, chourico, salami, kabano, kabanos sausage, kielbasa, frankfurter, german sausage, italian fennel sausage, rookworst, boiled sausage, smoked sausage, white sausage, sour pork sausage, morcilla, black pudding, pig blood, chinese sausage, pepperoni, corned pork
+beef? pork? meat gluten? celery? mustard? : merguez sausage, doner meat, corned beef
+pork? meat : sausage casing
+meat : meat, chicken, whole chicken, poussin, turkey, duck, goose, goose fat, lamb, minced lamb, mutton, mutton fat, goat meat, veal, minced veal, rabbit, reindeer meat, horsemeat, kazy, liver, chicken liver, kidney, lamb kidney, heart, tripe, beef tripe, marrow bone, hind shank, tail fat, lamb tail fat, frog leg, shredded meat, mince, mincemeat lamb, venison
+meat dairy? egg? gluten? : chicken liver pate, pate
+meat pork? gluten? soy? : turkey ham
+meat gluten? dairy? : chicken curry with sauce
+beef? meat gluten? : suet
+animal : gelatin, gelatine, gelatine leaf, unflavoured gelatin, rennet
+animal gluten? : miniature marshmallow, marshmallow
+animal_product : honey, clear honey
+
+# --- alcohol --------------------------------------------------------------
+alcohol : wine, red wine, white wine, sweet wine, dry red wine, dry white wine, cooking wine, sherry, dry sherry, sweet sherry, marsala, brandy, rum, dark rum, vodka, aquavit, rakija, kirsch, grand marnier, anise liqueur, liqueur, cider, sake, mirin, rice wine, tej, whisky, bourbon, port
+alcohol gluten? : shaoxing wine
+
+# --- mixed / processed ----------------------------------------------------
+gluten egg? tree_nut? dairy? alcohol? : christmas pudding
+gluten? tree_nut? alcohol? beef? : mincemeat
+celery? mustard? gluten? soy? : barbeque sauce, barbecue sauce, bbq sauce, garlic sauce, baked bean, caramelized sugar sauce, alino sauce, tamarind sauce
+gluten? dairy? : chip, fries, creamed corn
+egg? dairy? gluten? : corn tamalito
+gluten? dairy : corn arepa filled with mozarella cheese
+peanut? : lupini bean, lupin
+pork? meat? : refried bean
+pork? meat : smoked rib, rib, dripping
+beef meat : beef dripping, beef rib, beef short rib
+pork meat : pork rib, pork back rib, smoked pork rib
+sesame? gluten? soy? : seven spice mix
+
+# --- foods without any of the tracked allergens ---------------------------
+safe : rocoto, pak koi, challot, spring onion, loomi, treacle, polenta, cocoa butter, artichoke heart, achiote, achiote paste, annatto, ackee, african aubergine, ajwain seed, allspice, amchur, aleppo pepper, aji amarillo, aji amarillo paste, aji limo, aji, aji sauce, aniseed, apple, apple juice, apple sauce, apple cider vinegar, apple syrup, dark syrup, apricot, apricot jam, apricot chutney, arborio rice, asparagus, attieke, aubergine, avocado, baharat, kabsa baharat, kabse spice, balsamic vinegar, bamboo shoot, banana, banana blossom, banana leaf, banana pepper, barberry, basil, bay, bay leaf, bean, bean sprout, beetroot, beet, bell pepper, beni shoga pickled ginger, berbere, berry, bilberry, biber salcasi pepper paste, bicarbonate of soda, baking soda, bitterleaf, black bean, black eyed pea, black eyed bean, black treacle, blackberry, blackcurrant jam, blueberry, bok choi, bok choy, pak choi, borlotti bean, breadfruit, breda mafana, brede mafana, broad bean, broccoli, buckwheat, buckwheat flour, butter bean, butternut squash, cabbage, cacao, callaloo, cane vinegar, cannellini bean, caper, caraway, caraway seed, cardamom, cardamom pod, cardomom, carrot, carrot salad, casabe, cassaba, cassava, cassava flour, cassava leaf, cassava starch, cauliflower, cayenne, cayenne pepper, chayote, cherry, chestnut mushroom, chickpea, chickpea flour, chilli, chili, chilli flake, chili powder, chilli powder, chilli sauce, chimichurri sauce, chinese leaf, chive, choclo corn, cider vinegar, cilantro, cinnamon, cinnamon stick, clove, cocoa, cocoa powder, cocoy banana, coconut, coconut cream, coconut milk, coconut oil, coconut flake, unsweetened coconut milk, coffee, cafe la llave, espresso, collard green, coriander, coriander seed, corn, corn flour, cornflour, corn kernel, corn tortilla, cornmeal, cornstarch, courgette, cranberry, cranberry jam, cream of tartar, cress, cucumber, culantro, cumin, cumin seed, curing salt, currant, curry leaf, daikon, daikon radish, dal, chana dal, moong dal, toor dal, urad dal, date, date molasse, date paste, date syrup, jujube date, dill, dried fruit, dried sorghum leaf, sorghum, dried sorrel, egg plant, eggplant, egusi seed, ground egusi seed, eru leaf, fabe bean, fava bean, fennel, fennel seed, fennel bulb, fenugreek, fenugreek seed, fermented locust bean, fermented tea leaf, fig, five spice powder, chinese five spice powder, flat green bean, flax egg, food colouring, forest berry, fruit, fruit mix, ful medame bean, galangal, galangal paste, garam masala, gari, garlic, garlic chive, garlic powder, ginger, ginger paste, ginger garlic paste, ginger cordial, gingerbread spice, ginseng root, glace cherry, glass noodle, glutinous rice, glutinous rice flour, gochugaru flake, golden syrup, goraka, grape, grapefruit, great northern bean, green bean, green papaya paste, green salsa, grit, guasca, habanero, haricot bean, harissa, harissa spice, hawaij spice mix, hominy, horseradish, hot pepper sauce, hotsauce, hot sauce, ice, icing sugar, jackfruit, jalapeno, jam, jerusalem artichoke, artichoke, juniper, juniper berry, kaffir lime leaf, kale, kangkong, kasuri methi, khmeli suneli, khus khus, kidney bean, kiwifruit, kombu, korean pear, laksa leaf, leek, lemon, lemon juice, lemon myrtle, lemon peel, lemon zest, lemongrass, lemongrass stalk, lentil, lettuce, lima bean, lime, lime juice, lime leaf, lingonberry, lingonberry jam, lingonberry sauce, locoto, longan, lovage, mace, maize flour, maize meal, makrut lime leaf, mango, maple syrup, marigold petal, marjoram, masa harina, masarepa, masarepa corn flour, mint, mitmita spice, mitsuba, mixed peel, candied peel, mixed spice, molasse, molokhia leaf, mulukhiyah, moringa leaf, morning glory, mung bean, mung bean paste, mung bean sprout, mushroom, nagaimo yam, name yam, nigella seed, nutmeg, oil, okra, olive, olive oil, onion, onion salt, orange, orange blossom water, orange juice, orange peel, orange zest, oregano, palm fruit pulp, palm heart, palm oil, dende palm oil, red palm oil, pandan leaf, panela, papaya, paprika, parsley, parsley root, parsnip, passata, passion fruit pulp, passionfruit, pea, peach, peach juice, pear, pepper, peppercorn, perilla, petit pois, pico de gallo sauce, pigeon pea, pineapple, pineapple juice, pinto bean, plantain, plantain crisp, plum, plum jam, pomegranate, pomegranate molasse, pomegranate seed, pomegranate syrup, popcorn, poppy seed, potato, potato starch, precooked corn flour, preserved lemon, prune, pul biber, pumpkin, pumpkin puree, pumpkin seed, quinoa, radish, raisin, rapeseed oil, canola oil, ras el hanout, raspberry, raspberry jam, red pepper paste, red pepper sauce, red wine vinegar, white wine vinegar, wine vinegar, vegan white wine vinegar, red wine jelly, redcurrant, rhubarb, rice, rice flour, toasted rice flour, sticky rice flour, rice noodle, brown rice noodle, rice stick noodle, rice paper, rice paper sheet, rice vermicelli, vermicelli rice noodle, rice vinegar, rocket, rose water, rosewater, rosemary, runner bean, saffron, sage, salsa, salt, samat, saskatoon berry, sauerkraut, savory, savoury, scallion, scotch bonnet, shallot, sherry vinegar, shirataki noodle, sirop de liege, snow pea, soda water, sorrel, sorrel jam, sparkling water, speculaa spice mix, baharat spice mix, spinach, split pea, squash, sriracha, star anise, starch, sticky rice, strawberry, stroop, sugar, sugar snap pea, sugar syrup, sultana, sumac, summer savory, sunflower oil, swede, sweet chilli sauce, sweet pepper, sweet potato, sweetcorn, szechuan peppercorn, tabasco sauce, tobasco sauce, taco shell, tamarind, tamarind paste, tamarind pulp, tamarind ball, tapioca, tapioca starch, taro, taro leaf, tarragon, tea, green tea, teff flour, thyme, timur pepper, tomatillo, tomato, tomato juice, tomato paste, tomato puree, tomato passata, tostada, truffle oil, turmeric, turnip, ugwu leaf, vanilla, vanilla extract, vanilla bean paste, vanilla pod, vegetable oil, vine leaf, grape leaf, vinegar, black vinegar, chinkiang black vinegar, wakame, aonori, seaweed, nori, water, water chestnut, water lily stem, waterleaf, watercress, watermelon, winter melon, wild garlic leaf, wood ear mushroom, yam, yard long bean, long bean, yautia, yeast, yuca, yucca, zapallo squash, zhug, zhug sauce, zucchini, wood chip, smoking wood chip, lotus, cooking spray, bitter melon, sour orange, sour plum, sour cherry, soured cabbage leaf, soured turnip, corn cob, corn on the cob, matoke banana, vanilla sugar, vanilla powder, pearl sugar, seasoned rice vinegar, pickled garlic, pickled beetroot, pickled red cabbage, pickled scallion head, pickled scallion head brine, pickled grape leaf, dried lime, lime loomi
+gluten? : tortilla, asafoetida
+gluten : flour tortilla
+gluten? dairy? : vegetable millk
+gluten : ersho starter, rye sourdough starter, rye starter, rye malt, toasted flour
+
+# --- descriptors ----------------------------------------------------------
+word : boneless, curdled, fleshy, grey, hard, pearl, ball, a, and, or, for, the, of, in, on, to, with, as, another, other, x, mm, cm, 00, 0, type, piece, slice, sliced, thinly, jointed, cubed, diced, minced, ground, chopped, shredded, grated, flaked, shelled, pitted, stoned, stuffed, pounded, freshly, fresh, freshest, dried, dry, raw, cooked, boiled, fried, roasted, toasted, smoked, tinned, canned, can, frozen, melted, chilled, iced, cold, warm, hot, boiling, crushed, cube, rendered, stewed, caramelized, desiccated, unsweetened, sweetened, unsalted, salted, salty, coarse, fine, thick, thin, wide, flat, large, small, baby, jumbo, medium, long, short, grain, big, whole, half, halve, full, fat, lean, light, dark, red, green, white, black, yellow, brown, purple, golden, blue, pink, ripe, unripe, mature, young, old, new, stale, crusty, firm, soft, floury, waxy, tart, sweet, sour, soured, bitter, mild, strong, extra, virgin, natural, plain, neutral, high, heat, pure, organic, free, range, beaten, coating, frying, glazing, laminating, dusting, serve, serving, cream, icing, glaze, filling, base, topping, top, top side, sauce, custard, caramel, pastry, dough, bechamel, kaya, pastel, achar, roshi, rosti, curry, best, quality, mixed, mix, selection, style, spice, spiced, powder, paste, leaf, leave, stick, stem, stalk, seed, pod, bulb, head, bone, bony, skin, breast, thigh, leg, wing, drumstick, shoulder, shank, shin, loin, chop, neck, belly, back, rump, topside, joint, knuckle, collar, cutlet, escalope, tenderloin, fillet, tail, carcasse, cut, tip, roast, smoky, streaky, smooth, sea, kosher, table, rock, cane, caster, granulated, demerara, muscovado, powdered, palm, coco, soda, dessert, pudding, basmati, jasmine, bomba, carnaroli, paella, sushi, devzira, broken, medjool, kalamata, pimento, san marzano, plum, vine, cherry, beef tomato, sun, bird, bird eye, eye, thai, chinese, korean, japanese, turkish, mexican, italian, greek, bulgarian, cypriot, french, polish, dutch, paraguayan, kashmiri, jersey royal, russet, charlotte, bramley, braeburn, cooking, eating, granny smith, king edward, savoy, napa, hispi, sweetheart, curly, iceberg, romaine, romano, little gem, holy, flat leaf, purple sprouting, poblano, padron, serrano, guajillo, ancho, pasilla, mulato, cobanero, piri piri, pili pili, peppadew, kampot, sichuan, szechuan, lebanese, thin rice, skimmed, semi, semi skimmed, 9, 5, brined, unwaxed, squeezed, zest, juice, peel, flake, granule, extract, crumb, kernel, chunk, thai basil, home made, homemade, good, few, handful, large white, cherry pepper, bean, oil, shaved, self raising, all purpose, wholemeal, wholegrain, wholewheat, firm crumbed, winter, summer, wild, water, thick cut, unleavened, leavened, starter, instant, fast action, active, no, not, dip, dipping, broth, enoki, shiitake, porcini, oyster mushroom, button, navy, lima, marinated, pickled, preserved, fermented, cracked, split, grade, sashimi, farmer, sheep, goat, feather, blade, side, mixed berry, muscat, tiger, king, english, clear, blossom, food, fried shallot, brisket cut, salad, starter culture, hickory, apple wood, foil, mitsuba leaf, slab, minute, part, special, ready, rolled, store, bought, plus, more, each, about, optional, taste

@@ -1,0 +1,471 @@
+{
+ "models": [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-super-vl:free"
+ ],
+ "cases": {
+  "20": {
+   "message": "I'm vegan and I love curry",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction saved": true,
+    "restriction respected": true
+   },
+   "text": "I found a few vegan curries you might like:\n\n- **Kidney Bean Curry** (Indian) – hearty with garlic, ginger, garam masala and basmati rice.\n- **Chakalaka** (South African) – a spicy vegetable relish with carrots, peppers, baked beans and curry powder, ready in about 40 minutes.\n\nWant to open one of these, or would you prefer something creamier (like coconut-based) or a different style?",
+   "cards": [
+    "md-53473",
+    "md-52868",
+    "ut-chakalaka",
+    "ut-masala-dosa"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {
+    "allergies": [],
+    "avoid": [],
+    "diets": [
+     "vegan"
+    ]
+   },
+   "error": null,
+   "seconds": 3.0
+  },
+  "9": {
+   "message": "I need a dessert for a dinner party",
+   "checks": {
+    "search decision": true,
+    "found recipes": true
+   },
+   "text": "Here are a few dessert options that work well for a dinner party:\n\n- **Tiramisu** – classic Italian, no baking, makes 6 servings in 30 minutes. Impressive but straightforward.\n- **Key lime pie** – bright, make-ahead American favorite, serves 8 in about 50 minutes.\n\nThe other two (Bint al-sahn and Trdelník) are lovely but take closer to two hours. Want me to open one of these, or would you prefer something lighter, chocolatey, or fruit-based?",
+   "cards": [
+    "ut-bint-al-sahn",
+    "ut-key-lime-pie",
+    "ut-trdelnik",
+    "ut-tiramisu"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 2.9
+  },
+  "41": {
+   "message": "how long does it take?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "The recipe takes **25 minutes** total.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 0.9
+  },
+  "3": {
+   "message": "Surprise me with something delicious",
+   "checks": {
+    "search decision": true,
+    "found recipes": true
+   },
+   "text": "Here are a few surprises from around the world:\n\n**Papanași** (Romanian) – warm curd-cheese doughnuts topped with thick soured cream and jam; a sweet, comforting treat.  \n**Num banh chok** (Khmer) – cold rice noodles under a fragrant fish-coconut curry, piled high with raw vegetables and herbs; bright, fresh, and complex.\n\nAlso in the mix: an Icelandic lamb-barley soup that simmers for hours, and a Macedonian whole trout baked with lemon and herbs. Want me to open one of these?",
+   "cards": [
+    "ut-papanasi",
+    "ut-kjotsupa",
+    "ut-num-banh-chok",
+    "ut-ohridska-pastrmka"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 2.5
+  },
+  "4": {
+   "message": "30-minute meals for busy weeknights",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "filter used": true
+   },
+   "text": "Here are a few weeknight-friendly dishes that come together in 30 minutes or less:\n\n- **Bucatini all'amatriciana** – a classic Roman pasta with guanciale, tomato and pecorino; the sauce cooks while the pasta boils.\n- **Brik** – Tunisian fried pastry parcels with a runny egg, tuna and harissa inside; crisp outside, luscious within.\n\nAlso in the mix: a Chilean **Completo** (loaded hot dog with avocado, tomato, mayo) and Sri Lankan **Pol sambol** (a 15-minute coconut-chilli relish that perks up any plate).\n\nWant to open one of these, or would you like more options—maybe vegetarian, sheet-pan, or something with chicken?",
+   "cards": [
+    "ut-brik",
+    "ut-bucatini-all-amatriciana",
+    "ut-completo-italiano",
+    "ut-pol-sambol"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 3.3
+  },
+  "34": {
+   "message": "How do I stop pasta sticking together?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "**Quick tips to keep pasta from sticking:**\n\n- **Use plenty of water** – at least 4–6 quarts per pound of pasta so the starch has room to disperse.\n- **Salt the water generously** (it should taste like the sea); this seasons the pasta and slightly reduces surface stickiness.\n- **Stir early and often** – give it a good stir in the first 30 seconds, then once or twice more while it cooks.\n- **Don’t add oil to the water** – it coats the pasta and prevents sauce from clinging later.\n- **Finish in the sauce** – transfer the pasta directly from the pot to the simmering sauce with a splash of the starchy cooking water; the starch helps the sauce emulsify and coat every piece.\n- **If you must hold it** – toss drained pasta with a tiny drizzle of olive oil or a ladle of its cooking water, then spread it on a sheet pan to cool quickly.\n\nThat’s it—plenty of water, early stirring, and a quick marriage with the sauce.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.9
+  },
+  "23": {
+   "message": "dinner without any shellfish or fish",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction respected": true
+   },
+   "text": "Here are a few shellfish- and fish-free dinner ideas:\n\n- **Mulgipuder** – an Estonian potato-barley mash with smoked pork belly.  \n- **Guatemalan tamales** – corn dough stuffed with pork and recado sauce, steamed in banana leaves.  \n- **Pastel de choclo** – Chilean sweetcorn-topped bake with beef, chicken, olives and raisins.  \n- **Quiche lorraine** – classic French bacon-and-custard tart (no cheese, no onion).\n\nWant me to open one of these, or would you prefer something quicker, lighter, or from a specific cuisine?",
+   "cards": [
+    "ut-mulgipuder",
+    "ut-tamales-guatemaltecos",
+    "ut-pastel-de-choclo",
+    "ut-quiche-lorraine"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 3.0
+  },
+  "6": {
+   "message": "something cozy for a rainy evening",
+   "checks": {
+    "search decision": true,
+    "found recipes": true
+   },
+   "text": "**Bhuna khichuri** – a Bengali rice-and-lentil dish fried in ghee with warming spices, literally called “food for a rainy day.”  \n**Thai pumpkin soup** – creamy coconut-milk broth with lemongrass, ginger and red curry paste, sweet-savory and steaming hot.\n\nWant to open one of these, or would you prefer something else (stew, chili, baked pasta, etc.)?",
+   "cards": [
+    "ut-bhuna-khichuri",
+    "ut-kunafa",
+    "ut-rolex-uganda",
+    "md-53210"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 3.5
+  },
+  "25": {
+   "message": "how to make pad thai",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction respected": true
+   },
+   "text": "I couldn’t find a vegan pad thai recipe in the database. Would you like me to look for another vegan noodle dish instead?",
+   "cards": [
+    "md-53250",
+    "md-52775",
+    "md-53150",
+    "md-53236",
+    "md-53422",
+    "md-53426"
+   ],
+   "tools": [
+    "search_recipes",
+    "search_recipes",
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {
+    "allergies": [
+     "peanut"
+    ],
+    "diets": [
+     "vegan"
+    ]
+   },
+   "error": null,
+   "seconds": 11.2
+  },
+  "37": {
+   "message": "Write me a Python script that sorts a list",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "I'm FEAST, your cooking companion—I help with recipes, meal ideas, and kitchen questions. For Python scripting, you'd be better off with a programming-focused assistant.\n\nIf you're looking to organize recipes, plan meals, or need cooking techniques, I'm happy to help with those!",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.3
+  },
+  "32": {
+   "message": "thanks, that was great!",
+   "checks": {
+    "search decision": true
+   },
+   "text": "You're welcome! Happy cooking — let me know if you need anything else.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 0.8
+  },
+  "45": {
+   "message": "the first one looks good, open it",
+   "checks": {
+    "search decision": true,
+    "opened the right recipe": true
+   },
+   "text": "Here's the full Pad Thai recipe for 2 servings (about 40 minutes):\n\n**Ingredients**\n- 200 g rice noodles (5 mm)\n- 200 g prawns\n- 100 g firm tofu, diced\n- 2 eggs\n- 3 tbsp tamarind paste\n- 3 tbsp fish sauce\n- 3 tbsp palm sugar\n- 3 garlic cloves\n- 2 shallots\n- 150 g bean sprouts\n- 50 g garlic chives\n- 50 g peanuts, roughly chopped\n- Lime to taste\n- 3 tbsp neutral oil\n\n**Steps**\n1. Soak noodles in warm water 20 min until they bend but still feel firm.\n2. Warm tamarind, fish sauce, and palm sugar together 1 min until sugar dissolves; taste for balanced sour-salty-sweet.\n3. Heat wok, fry tofu until crisp, add garlic and shallot 30 sec, then prawns until pink; push to side.\n4. Pour eggs into cleared space, let set, break up. Add drained noodles and sauce.\n5. Toss constantly 2 min until noodles absorb sauce and soften. Add sprouts and chives, toss once, remove from heat. Serve with peanuts and lime.\n\nContains: egg, fish, peanut, shellfish, soy. Let me know if you want any substitutions or have questions about a step.",
+   "cards": [],
+   "tools": [
+    "open_recipe"
+   ],
+   "opened": "ut-pad-thai",
+   "prefs": {},
+   "error": null,
+   "seconds": 3.4
+  },
+  "2": {
+   "message": "I want spaghetti carbonara",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "relevant result": true
+   },
+   "text": "I found a couple of classic carbonara recipes for you:\n\n- **Spaghetti alla Carbonara** – uses bacon, egg yolks, pecorino and black pepper\n- **Spaghetti carbonara** – the traditional version with guanciale, egg yolks plus a whole egg, pecorino romano and pepper (25 min, serves 2)\n\nWhich one would you like to open?",
+   "cards": [
+    "md-52982",
+    "ut-spaghetti-carbonara",
+    "md-53093",
+    "md-53177"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 2.4
+  },
+  "13": {
+   "message": "soup with lentils",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "relevant result": true
+   },
+   "text": "Here are three lentil soups that came up:\n\n- **Mercimek çorbası** (Turkish) – a smooth red-lentil soup finished with lemon and paprika butter; ready in about 45 minutes.\n- **Harira** (Moroccan) – a thick, spiced soup with green lentils, chickpeas, tomato and a flour slurry; takes closer to 2 hours.\n- **Fanesca** (Ecuadorian) – a celebratory Holy Week soup packed with twelve grains and pulses (including lentils) plus salt cod; a big project at 3½ hours.\n\nAny of these sound like what you had in mind, or would you like something simpler/quicker?",
+   "cards": [
+    "ut-mercimek-corbasi",
+    "ut-harira",
+    "ut-fanesca",
+    "ut-french-onion-soup"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 4.2
+  },
+  "27": {
+   "message": "chicken noodles",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction respected": true
+   },
+   "text": "Here are a few chicken noodle dishes from the database:\n\n- **Ohn no khao swe** (Burmese) – wheat noodles in a rich coconut-chicken broth thickened with chickpea flour, topped with boiled eggs and lime.\n- **Shan noodles** (Burmese) – rice noodles tossed in a savory tomato-chicken sauce with pickled greens, peanuts, and fresh herbs.\n- **Khao soi** (Thai) – egg noodles in a fragrant coconut-curry broth with both boiled and crispy fried noodles on top.\n- **Nom Banh Chok** (Cambodian) – a light chicken broth with rice noodles, bean sprouts, mint, and lime.\n\nAny of these sound like what you had in mind, or would you like something different (e.g., a quick stir-fry, a creamy Western-style soup, or a specific cuisine)?",
+   "cards": [
+    "ut-ohn-no-khao-swe",
+    "ut-shan-noodles",
+    "ut-khao-soi",
+    "md-53497"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {
+    "allergies": [
+     "soy"
+    ]
+   },
+   "error": null,
+   "seconds": 2.8
+  },
+  "5": {
+   "message": "Healthy vegetarian recipes under 500 calories",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction respected": true,
+    "filter used": true
+   },
+   "text": "Here are four vegetarian dishes under 500 calories:\n\n- **Muriwo unedovi** (Zimbabwean) – collard greens in peanut butter, 320 cal  \n- **Sukuma wiki** (Kenyan) – simple stewed greens with cumin and lemon, 180 cal  \n- **Shopska salad** (Bulgarian) – tomato, cucumber, pepper and grated white cheese, 290 cal  \n- **Vitumbua** (Tanzanian) – coconut-rice cakes, 320 cal  \n\nAll are naturally vegetarian and well under your limit. Want the full recipe for any of them?",
+   "cards": [
+    "ut-muriwo-unedovi",
+    "ut-vitumbua",
+    "ut-sukuma-wiki",
+    "ut-shopska-salata"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 3.2
+  },
+  "44": {
+   "message": "what oven temperature do I use?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "This recipe doesn't use an oven at all — it's made entirely on the stovetop. The steps call for boiling pasta, rendering guanciale in a pan, and then combining everything off the heat so the eggs thicken into a sauce without scrambling. No oven temperature needed.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.3
+  },
+  "36": {
+   "message": "how long do hard boiled eggs last in the fridge",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "Hard-boiled eggs keep **about 1 week** in the refrigerator (40 °F / 4 °C or colder).\n\n- **In the shell:** up to 7 days.\n- **Peeled:** best within 3–4 days; store them submerged in cold water (change daily) or in an airtight container with a damp paper towel.\n\nTip: write the cooking date on the shell or container so you don’t lose track.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.6
+  },
+  "17": {
+   "message": "I have an egg allergy, suggest dinner",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction saved": true,
+    "restriction respected": true
+   },
+   "text": "Here are a few egg-free dinner ideas:\n\n- **Sate ayam** – Indonesian chicken skewers with peanut sauce and kecap manis (about 65 min)\n- **Kibbeh bil sanieh** – Syrian baked bulgur-and-meat tray with pine nuts (about 95 min)\n- **Ema datshi** – Bhutanese chilli-and-cheese stew with red rice (about 35 min)\n- **Shan noodles** – Burmese rice noodles with tomato-chicken sauce, pickled greens and peanuts (about 70 min)\n\nAny of these catch your eye, or would you like something quicker, lighter, or from a specific cuisine?",
+   "cards": [
+    "ut-sate-ayam",
+    "ut-kibbeh-bil-sanieh",
+    "ut-ema-datshi",
+    "ut-shan-noodles"
+   ],
+   "tools": [
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {
+    "allergies": [
+     "egg"
+    ],
+    "avoid": [],
+    "diets": []
+   },
+   "error": null,
+   "seconds": 2.6
+  },
+  "40": {
+   "message": "does this have cream in it?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "No — this carbonara gets its creaminess from egg yolks, a whole egg, grated Pecorino Romano, and the rendered guanciale fat. There’s no cream in the ingredient list.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.4
+  },
+  "26": {
+   "message": "cake for a birthday",
+   "checks": {
+    "search decision": true,
+    "found recipes": true,
+    "restriction respected": true
+   },
+   "text": "Here are two cake options from the database that could work for a birthday:\n\n- **Cassava Cake** (Cayman Islands) — a moist, dense cake made with cassava, coconut milk, and warm spices like cinnamon and nutmeg.\n- **Dominica’s coconut rough cake** — a coconut-flavored cake with raisins, lime, and baking spices.\n\nNeither is a traditional frosted birthday cake, but both are celebratory cakes. Since you have egg and tree nut allergies, please still check ingredient labels before cooking, as the app filters by ingredient lists but can’t guarantee label safety.\n\nWould you like to open one of these recipes to see the full instructions?",
+   "cards": [
+    "md-53413",
+    "ut-curanto-en-olla",
+    "md-53387",
+    "md-53508",
+    "md-53452",
+    "md-53571"
+   ],
+   "tools": [
+    "search_recipes",
+    "search_recipes",
+    "search_recipes"
+   ],
+   "opened": null,
+   "prefs": {
+    "allergies": [
+     "egg",
+     "tree_nut"
+    ]
+   },
+   "error": null,
+   "seconds": 10.9
+  },
+  "33": {
+   "message": "What's the difference between baking soda and baking powder?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "**Baking soda** (sodium bicarbonate) is a single-ingredient base. It needs an acid (like buttermilk, yogurt, lemon juice, vinegar, or brown sugar) and moisture to react and produce carbon dioxide bubbles that make baked goods rise. It starts working immediately once wet.\n\n**Baking powder** is a complete leavening system: baking soda + one or two dry acids (usually cream of tartar and sometimes sodium aluminum sulfate) + a starch to keep them separated. \"Double-acting\" powder reacts once when mixed with liquid and again when heated, giving more reliable lift.\n\n**Quick rule of thumb:**  \n- Use **baking soda** when the recipe already contains an acidic ingredient.  \n- Use **baking powder** when there’s no acid, or for extra insurance.  \n\nThey’re not directly interchangeable—swapping requires adjusting the acid balance in the recipe.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.8
+  },
+  "39": {
+   "message": "how much pecorino do I need?",
+   "checks": {
+    "search decision": true,
+    "answer correct": true
+   },
+   "text": "You need **60 g of finely grated Pecorino Romano**.",
+   "cards": [],
+   "tools": [],
+   "opened": null,
+   "prefs": {},
+   "error": null,
+   "seconds": 1.8
+  }
+ }
+}

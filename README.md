@@ -1,188 +1,106 @@
-# 🍳 FEAST — AI Recipe Assistant
+# FEAST: AI recipe assistant
 
-FEAST is a conversational, AI-powered recipe assistant. Instead of a plain search box, you chat naturally about what you're craving, what's in your fridge, or any dietary constraints you have — and an LLM-driven backend decides when to ask clarifying questions and when to pull real recipes from the Spoonacular API.
+Tell FEAST what's in your fridge or what you're craving, and it finds real recipes that respect your allergies.
+You can then ask about the recipe you have open: a step, a swap, a timing.
 
-The project is a full-stack app: a **FastAPI** backend that owns the conversation logic and recipe retrieval, and a **Next.js / React** frontend that provides the chat interface.
+| Chat | Recipe |
+|---|---|
+| ![Chat with a peanut allergy saved](docs/chat.webp) | ![Recipe scaled to six servings](docs/recipe.webp) |
 
----
+- **1,248 recipes in one file.** No recipe API, no quota on searching or opening recipes.
+- **Allergies are enforced by code, not by the AI.** The model never receives a recipe that breaks a saved restriction from a search.
+- **Finds by meaning as well as words.** "Something cozy for a rainy evening" works.
+- **Runs on free AI models**, with automatic fallback when one is busy.
+- **Serving scaler** that doesn't blindly triple the salt.
 
-## ✨ Features
+## How it works
 
-- **Conversation-first UX** — the LLM drives the dialogue (asking about ingredients, allergies, cuisine, time available, skill level, etc.) before deciding whether/what to search for, rather than doing a rigid keyword search.
-- **Real recipe data** via the [Spoonacular API](https://spoonacular.com/food-api), including ingredients, instructions, nutrition, and images.
-- **Ingredient-aware matching** — scores and ranks recipes against what you already have, and shows matched vs. missing ingredients.
-- **Recipe previews → full recipe expansion** — lightweight recipe cards are shown first; full details (steps, nutrition, source link) are only fetched when you select one, to conserve API quota.
-- **Context persistence across turns** — dietary restrictions, allergies, cuisine preference, servings, and more are tracked and reused throughout the conversation.
-- **Quota tracking endpoint** so the app can gracefully degrade if the Spoonacular quota runs low.
-
----
-
-## 🏗️ Tech Stack
-
-| Layer      | Technology |
-|------------|------------|
-| Backend    | Python, FastAPI, httpx, Pydantic |
-| LLM        | Google Gemma (via [OpenRouter](https://openrouter.ai/)) |
-| Recipe data| [Spoonacular API](https://spoonacular.com/food-api) |
-| Frontend   | Next.js 16, React 19, TypeScript, Tailwind CSS |
-| UI kit     | Radix UI primitives, custom shadcn-style components |
-| Deployment | Render (backend), Vercel (frontend) |
-
----
-
-## 📁 Project Structure
-
-```
-FEAST-AI-Recipe-Assistant/
-├── backend/
-│   ├── main.py                 # FastAPI app & API routes
-│   ├── config.py                # Env vars, constants, CORS, supported cuisines/allergens
-│   ├── requirements.txt
-│   ├── core/
-│   │   ├── conversation.py      # Conversation state machine / LLM-driven dialogue flow
-│   │   ├── llm.py                # OpenRouter LLM client (sync + async)
-│   │   ├── models.py             # Recipe / Ingredient / Nutrition data models
-│   │   ├── parser.py             # Parses structured info out of user messages
-│   │   ├── search.py             # Recipe filtering & scoring logic
-│   │   └── spoonacular.py        # Spoonacular API integration
-│   └── test_*.py                 # Backend tests
-├── frontend/
-│   ├── app/                      # Next.js app router (layout, home page, global styles)
-│   ├── components/               # Chat UI: chat input, chat message, recipe cards, header
-│   │   └── ui/                   # Reusable UI primitives (button, card, badge, toast)
-│   ├── lib/
-│   │   ├── api.ts                # Client for the FastAPI backend
-│   │   ├── types.ts               # Shared TypeScript types
-│   │   └── utils.ts
-│   └── package.json
-├── render.yaml                   # Render deployment config (backend)
-└── vercel.json                   # Vercel deployment config (frontend)
+```mermaid
+flowchart LR
+    UI["Next.js chat"] -- "message + preferences" --> API["FastAPI"]
+    API --> P["Hear allergies and diets<br/>(plain code)"]
+    P --> A["LLM with 3 tools"]
+    A -- "search_recipes" --> S["Allergen and diet filter,<br/>then keyword + meaning search"]
+    A -- "open_recipe" --> D[("SQLite<br/>1,248 recipes")]
+    A -- "remember_restrictions" --> P
+    S --> D
+    S -- "allowed recipes only" --> A
+    A -- "streamed reply + cards" --> UI
 ```
 
----
+1. **Restrictions first.** Before the LLM runs, code looks for allergies and diets in the message and saves them. They show as chips the user can edit.
+2. **The LLM decides what to do** by calling tools, and it sees the results before it replies.
+3. **Search** removes every conflicting recipe, then blends SQLite full-text ranking with small static embeddings (reciprocal rank fusion). No vector database or GPU.
+4. **Allergen tags** come from a lexicon applied to every ingredient and step when the database is built. "May contain" counts as a conflict, and a recipe with an ingredient the lexicon can't classify is hidden from anyone with a restriction.
 
-## 🚀 Getting Started
+## Results
 
-### Prerequisites
+**Conversations.** `backend/evals/cases.py` holds 50 test conversations, scored by code rather than by another AI.
+The free quota ran out part-way, so **23 of the 50 have been scored so far, and all 23 passed**.
+Version 1 of FEAST used keyword rules to decide when to search. Its search logic, replayed on the same 23:
 
-- Python 3.11+
-- Node.js 18+ and npm/pnpm
-- An [OpenRouter](https://openrouter.ai/) API key (for the LLM)
-- A [Spoonacular](https://spoonacular.com/food-api) API key (for recipe data)
+| Check | Version 1 | Now |
+|---|---|---|
+| Searched when it should, and only then | 12/23 | 23/23 |
+| Saved a restriction the user mentioned | 1/2 | 2/2 |
+| Applied the restriction to recipes¹ | 3/7 | 7/7 |
 
-### 1. Backend setup
+¹ Version 1: the restriction was sent to the recipe API. Now: every recipe shown was checked.
+
+Median reply time was 2.6 seconds.
+
+**Search.** On 40 hand-labelled queries, a right answer is in the top four for 85% with blended search, against 80% for keywords alone and 75% for meaning alone.
+
+**How far to trust this.** These are small sets written for this project, partly from version 1's known failures, so they favour the new version.
+Turns where every free model was down are not scored; they are retried later. Models used: Nemotron 3 Ultra and Nemotron 3.5 Super VL (free tier).
 
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+python -m pytest                    # safety, search and chat tests; no key needed
+python evals/search_benchmark.py    # no key needed
+python evals/baseline_v1.py         # replays version 1; no key needed
+python evals/run_chat.py --limit 15 # live; continues where it stopped
 ```
 
-Create a `.env` file in `backend/`:
+## Run it
 
-```env
-OPENROUTER_API_KEY=your_openrouter_api_key
-SPOONACULAR_API_KEY=your_spoonacular_api_key
-FRONTEND_URL=http://localhost:3000
-```
-
-Run the server:
+Needs Python 3.12+ and Node.js 20.9+.
 
 ```bash
-python main.py
-# or
+cd backend
+python -m venv .venv
+source .venv/bin/activate           # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env                # add a Gemini or OpenRouter key
 uvicorn main:app --reload --port 8000
 ```
-
-The API will be available at `http://localhost:8000` (interactive docs at `/docs`).
-
-### 2. Frontend setup
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
+npm run dev                         # http://localhost:3000
 ```
 
-Create a `.env.local` file in `frontend/`:
+The database is included. To rebuild it, run `python scripts/build_db.py`, then `python scripts/build_semantic.py`.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
+## Deploy
 
-Run the dev server:
+Create two Vercel projects from this repository:
 
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:3000`.
-
----
-
-## 🔌 API Overview
-
-| Endpoint | Method | Description |
+| Project | Root directory | Environment variables |
 |---|---|---|
-| `/` | GET | API status & quota info |
-| `/health` | GET | Health check |
-| `/chat` | POST | Main conversational endpoint — send a message + history/context, get back a reply, recipe suggestions, and updated context |
-| `/recipe/{recipe_id}` | GET | Fetch a specific recipe by ID |
-| `/recipe/{recipe_id}/expand` | GET | Fetch full recipe details (ingredients, steps, nutrition) |
-| `/recipes/random` | GET | Get random recipes, optionally filtered by tags |
-| `/recipes/search` | GET | Direct recipe search (query, cuisine, diet, intolerances, ingredients, max time) |
-| `/quota` | GET | Remaining Spoonacular API quota |
+| API | `backend` | `GEMINI_API_KEY` and/or `OPENROUTER_API_KEY`, `FRONTEND_URL` |
+| Website | `frontend` | `NEXT_PUBLIC_API_URL` (the API's address) |
 
-### Example: `/chat` request
+## Limits
 
-```json
-{
-  "message": "I have chicken, rice, and broccoli. What can I make?",
-  "conversation_history": [],
-  "context": {}
-}
-```
+- **FEAST is not medical advice.** It filters by ingredient lists and can't know about a brand's recipe or cross-contamination. Always check labels.
+- It detects 11 allergen groups: gluten, dairy, egg, peanut, tree nut, soy, fish, shellfish, sesame, mustard and celery. For others, such as sulphites, it is told to say that it can't filter.
+- Free AI quotas are small (OpenRouter allows 50 requests a day, and a chat turn uses about two). Free providers may also keep chats, which the app says on screen.
+- TheMealDB recipes have no times, servings or nutrition, so they can't be scaled or found by a time limit.
 
-### Example: `/chat` response
+## Credits and licence
 
-```json
-{
-  "message": "Here are a few options using what you have...",
-  "recipes": [ { "id": "12345", "title": "Chicken Broccoli Rice Bowl", "...": "..." } ],
-  "context": { "ingredients": ["chicken", "rice", "broccoli"], "...": "..." },
-  "quota_remaining": 148
-}
-```
-
----
-
-## 🧪 Testing
-
-Backend tests can be run from the `backend/` directory:
-
-```bash
-pytest test_chat.py
-pytest test_search.py
-pytest test_spoonacular.py
-pytest test_full_integration.py
-```
-
----
-
-## ☁️ Deployment
-
-- **Backend** deploys to [Render](https://render.com/) using `render.yaml`. Set `OPENROUTER_API_KEY`, `SPOONACULAR_API_KEY`, and `CORS_ORIGINS` (your Vercel URL) as environment variables in the Render dashboard.
-- **Frontend** deploys to [Vercel](https://vercel.com/) using `vercel.json`. Set `NEXT_PUBLIC_API_URL` to your deployed backend URL.
-
----
-
-## 📝 Notes
-
-- The app is currently configured to use `google/gemma-3-27b-it:free` via OpenRouter as the underlying LLM (see `backend/config.py`) — swap `LLM_MODEL` to use a different model.
-- `core/spoonacular.py` includes lightweight `RecipePreview` objects to minimize Spoonacular API calls; full recipe details are only fetched on demand via `/recipe/{id}/expand`.
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+Code: [MIT](LICENSE). Recipes: [UniTools](https://theunitools.com) (CC BY-SA 4.0) and [TheMealDB](https://www.themealdb.com).
+See [DATA_LICENSES.md](DATA_LICENSES.md). Search embeddings: [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) (MIT).

@@ -1,63 +1,58 @@
 "use client"
 
-import type React from "react"
-import { useState, useRef, useEffect } from "react"
-import { ArrowUp } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowUp, Square } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface ChatInputProps {
   onSend: (message: string) => void
+  onStop: () => void
   isLoading: boolean
 }
 
-export function ChatInput({ onSend, isLoading }: ChatInputProps) {
+export function ChatInput({ onSend, onStop, isLoading }: ChatInputProps) {
   const [input, setInput] = useState("")
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const box = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto"
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 150)}px`
-    }
+    if (!box.current) return
+    box.current.style.height = "auto"
+    box.current.style.height = `${Math.min(box.current.scrollHeight, 150)}px`
   }, [input])
 
-  const handleSubmit = () => {
-    if (input.trim() && !isLoading) {
-      onSend(input.trim())
-      setInput("")
-    }
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      handleSubmit()
-    }
+  const submit = () => {
+    if (!input.trim() || isLoading) return
+    onSend(input.trim())
+    setInput("")
   }
 
   return (
-    <div className="relative">
-      <div className="relative flex items-end gap-3 bg-[#12151a] border border-white/20 rounded-2xl p-3 transition-all duration-200 focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_rgba(255,138,61,0.15)] shadow-lg shadow-black/20">
-        <textarea
-          ref={textareaRef}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="What would you like to cook today?"
-          className="flex-1 resize-none bg-transparent border-0 focus:outline-none text-foreground placeholder:text-muted-foreground/70 min-h-[24px] max-h-[150px] text-sm pl-2"
-          rows={1}
-          disabled={isLoading}
-        />
-        <Button
-          onClick={handleSubmit}
-          disabled={!input.trim() || isLoading}
-          size="icon"
-          className="rounded-xl shrink-0 h-9 w-9 bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-200 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
-        >
-          <ArrowUp className="w-4 h-4" />
-          <span className="sr-only">Send message</span>
-        </Button>
-      </div>
+    <div className="flex items-end gap-3 bg-[#12151a] border border-white/20 rounded-2xl p-3 transition-all focus-within:border-primary/60 focus-within:shadow-[0_0_0_3px_rgba(255,138,61,0.15)] shadow-lg shadow-black/20">
+      <textarea
+        ref={box}
+        value={input}
+        maxLength={1000}
+        onChange={(e) => setInput(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            submit()
+          }
+        }}
+        aria-label="Message FEAST"
+        placeholder="What would you like to cook?"
+        className="flex-1 self-center resize-none bg-transparent focus:outline-none placeholder:text-muted-foreground min-h-6 max-h-[150px] text-base sm:text-sm pl-2"
+        rows={1}
+      />
+      <Button
+        onClick={isLoading ? onStop : submit}
+        disabled={!isLoading && !input.trim()}
+        size="icon"
+        className="rounded-xl shrink-0 h-9 w-9 disabled:opacity-40"
+        aria-label={isLoading ? "Stop" : "Send message"}
+      >
+        {isLoading ? <Square className="w-3.5 h-3.5 fill-current" /> : <ArrowUp className="w-4 h-4" />}
+      </Button>
     </div>
   )
 }

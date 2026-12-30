@@ -1,176 +1,173 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ChatInput } from "@/components/chat-input"
 import { ChatMessage } from "@/components/chat-message"
-import { WelcomeScreen } from "@/components/welcome-screen"
 import { Header } from "@/components/header"
-import type { Message, RecipePreview, ConversationContext } from "@/lib/types"
-import { sendChatMessage, expandRecipe, toPreview } from "@/lib/api"
+import { PreferencesBar } from "@/components/preferences-bar"
+import { WelcomeScreen } from "@/components/welcome-screen"
+import { getRecipe, streamChat } from "@/lib/api"
+import { NO_PREFERENCES, type Message, type Preferences, type RecipeCard } from "@/lib/types"
+
+const SAVED = "feast.preferences"
+const newId = () => Math.random().toString(36).slice(2)
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [context, setContext] = useState<ConversationContext>({})
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const [preferences, setPreferences] = useState<Preferences>(NO_PREFERENCES)
+  const [status, setStatus] = useState("")
+  const [busy, setBusy] = useState(false)
+  const request = useRef<AbortController | null>(null)
+  const scroller = useRef<HTMLElement>(null)
+  const follow = useRef(true)
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  // Restrictions survive a reload, so nobody has to repeat an allergy.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED) ?? "null")
+      if (saved) setPreferences({ ...NO_PREFERENCES, ...saved })
+    } catch {}
+  }, [])
+
+  const savePreferences = (next: Preferences) => {
+    setPreferences(next)
+    try {
+      localStorage.setItem(SAVED, JSON.stringify(next))
+    } catch {}
   }
 
   useEffect(() => {
-    scrollToBottom()
-  }, [messages])
+    const el = scroller.current
+    if (el && follow.current) el.scrollTo({ top: messages.length ? el.scrollHeight : 0 })
+  }, [messages, status])
 
-  const handleHomeClick = () => {
+  const start = () => {
+    request.current?.abort()
+    request.current = new AbortController()
+    follow.current = true
+    setBusy(true)
+    return request.current
+  }
+
+  const finish = (controller: AbortController) => {
+    if (request.current !== controller) return
+    setBusy(false)
+    setStatus("")
+  }
+
+  const update = (id: string, change: (m: Message) => Partial<Message>) =>
+    setMessages((all) => all.map((m) => (m.id === id ? { ...m, ...change(m) } : m)))
+
+  const send = async (text: string, past: Message[] = messages) => {
+    const controller = start()
+    const reply: Message = { id: newId(), role: "assistant", content: "" }
+    setStatus("Thinking")
+    setMessages([...past, { id: newId(), role: "user", content: text }, reply])
+    try {
+      await streamChat(
+        {
+          message: text,
+          history: past.filter((m) => m.content && !m.retry).slice(-12)
+            .map(({ role, content }) => ({ role, content: content.slice(0, 6000) })),
+          preferences,
+          open_recipe_id: past.findLast((m) => m.recipe)?.recipe?.id ?? null,
+          shown_recipe_ids: past.flatMap((m) => m.cards?.map((c) => c.id) ?? []).slice(-60),
+        },
+        {
+          text: (piece) => {
+            setStatus("")
+            update(reply.id, (m) => ({ content: m.content ? m.content + piece : piece.trimStart() }))
+          },
+          recipes: (cards) => update(reply.id, () => ({ cards })),
+          recipe: (recipe) => update(reply.id, () => ({ recipe })),
+          preferences: savePreferences,
+          status: ({ tool }) => setStatus(tool === "search_recipes" ? "Searching recipes" : "Working on it"),
+        },
+        controller.signal,
+      )
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        update(reply.id, () => ({ content: error instanceof Error && error.name !== "TypeError"
+          ? error.message : "I can't reach the FEAST server. Please try again shortly.", retry: text }))
+      }
+    } finally {
+      finish(controller)
+    }
+  }
+
+  const retry = (id: string, text: string) => {
+    const index = messages.findIndex((m) => m.id === id)
+    send(text, messages.slice(0, Math.max(0, index - 1)))
+  }
+
+  // Opening a card needs no AI call: it is instant and shows the exact recipe.
+  const openCard = async (card: RecipeCard) => {
+    const controller = start()
+    try {
+      const recipe = await getRecipe(card.id)
+      if (controller.signal.aborted) return
+      follow.current = false
+      const question = newId()
+      setMessages((all) => [
+        ...all,
+        { id: question, role: "user", content: `Show me ${card.title}` },
+        { id: newId(), role: "assistant", content: `Here's **${card.title}**. Ask me about any step, swap or timing.`, recipe },
+      ])
+      requestAnimationFrame(() => document.getElementById(question)?.scrollIntoView({ block: "start" }))
+    } catch {
+      setMessages((all) => [...all, { id: newId(), role: "assistant", content: "Couldn't load that recipe. Please tap it again." }])
+    } finally {
+      finish(controller)
+    }
+  }
+
+  const stop = () => {
+    request.current?.abort()
+    setBusy(false)
+    setStatus("")
+    setMessages((all) => all.filter((m) => m.role === "user" || m.content || m.cards || m.recipe))
+  }
+
+  const newChat = () => {
+    stop()
+    follow.current = true
     setMessages([])
-    setContext({})
   }
-
-  const handleSendMessage = async (content: string) => {
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: "user",
-      content,
-    }
-
-    setMessages((prev) => [...prev, userMessage])
-    setIsLoading(true)
-
-    try {
-      // Build conversation history from messages
-      const conversationHistory = messages.map((msg) => ({
-        role: msg.role,
-        content: msg.content,
-      }))
-
-      // Call backend API
-      const response = await sendChatMessage(content, conversationHistory, context)
-
-      // Update context with new information from backend
-      setContext(response.context)
-
-      // Convert recipes to previews if we have any
-      const recipePreviews = response.recipes.length > 0 
-        ? response.recipes.map(toPreview) 
-        : undefined
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: response.message,
-        recipePreviews,
-      }
-
-      setMessages((prev) => [...prev, assistantMessage])
-    } catch (error) {
-      console.error("Chat error:", error)
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: "Sorry, I encountered an error. Please make sure the backend is running and try again.",
-      }
-      setMessages((prev) => [...prev, errorMessage])
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const handleRecipeSelect = async (preview: RecipePreview) => {
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: "user",
-      content: `Show me the full recipe for ${preview.title}`,
-    }
-
-    setMessages((prev) => [...prev, userMessage])
-    setIsLoading(true)
-
-    try {
-      // Expand the recipe to get full details
-      const fullRecipe = await expandRecipe(preview.id)
-
-      // Generate a more conversational response
-      const cookingTimeNote = fullRecipe.cooking_time 
-        ? `It takes about ${fullRecipe.cooking_time} minutes` 
-        : "It's pretty straightforward"
-      
-      const responseVariants = [
-        `Great choice! ${fullRecipe.title} is a real winner. ${cookingTimeNote} - here's everything you need to make it.`,
-        `Oh, you're going to love this one! ${cookingTimeNote}, and the result is totally worth it. Here's the full breakdown.`,
-        `Perfect pick! ${fullRecipe.title} is one of those recipes that always delivers. ${cookingTimeNote} from start to finish.`,
-        `Nice! This ${fullRecipe.cuisine || ''} dish is a crowd-pleaser. ${cookingTimeNote} - let me walk you through it.`,
-      ]
-      const randomResponse = responseVariants[Math.floor(Math.random() * responseVariants.length)]
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: randomResponse,
-        fullRecipe,
-      }
-
-      setMessages((prev) => [...prev, assistantMessage])
-    } catch (error) {
-      console.error("Recipe expansion error:", error)
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: "Sorry, I couldn't load that recipe. Please try again.",
-      }
-      setMessages((prev) => [...prev, errorMessage])
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  const hasMessages = messages.length > 0
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
-      {hasMessages && <Header onHomeClick={handleHomeClick} />}
-
-      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-32">
-        <div className="max-w-3xl mx-auto w-full min-h-full flex flex-col">
-          {!hasMessages ? (
-            <div className="flex-1 flex flex-col pb-32">
-              <WelcomeScreen onSuggestionClick={handleSendMessage} />
-            </div>
+    <div className="h-dvh flex flex-col">
+      {messages.length > 0 && <Header onNewChat={newChat} />}
+      <main
+        ref={scroller}
+        onScroll={(e) => {
+          const el = e.currentTarget
+          follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+        }}
+        className="flex-1 overflow-y-auto"
+      >
+        <div className="max-w-3xl mx-auto min-h-full flex flex-col">
+          {messages.length === 0 ? (
+            <WelcomeScreen onPick={(text) => send(text)} />
           ) : (
-            <div className="flex-1 px-4 py-6 pt-28 space-y-6">
-              {messages.map((message) => (
-                <ChatMessage key={message.id} message={message} onRecipeSelect={handleRecipeSelect} />
-              ))}
-              {isLoading && (
-                <div className="flex items-start gap-3 px-2 animate-in fade-in duration-300">
-                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                    <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  </div>
-                  <div className="flex gap-1.5 pt-3">
-                    <span
-                      className="w-2 h-2 bg-primary/70 rounded-full animate-bounce"
-                      style={{ animationDelay: "0ms" }}
-                    />
-                    <span
-                      className="w-2 h-2 bg-primary/70 rounded-full animate-bounce"
-                      style={{ animationDelay: "150ms" }}
-                    />
-                    <span
-                      className="w-2 h-2 bg-primary/70 rounded-full animate-bounce"
-                      style={{ animationDelay: "300ms" }}
-                    />
-                  </div>
+            <div className="px-4 py-6 space-y-6" aria-live="polite" aria-busy={busy}>
+              {messages.map((m) => (
+                <div key={m.id} id={m.id} className="scroll-mt-4">
+                  <ChatMessage message={m} preferences={preferences} busy={busy}
+                    onSelect={openCard} onRetry={(text) => retry(m.id, text)} />
                 </div>
-              )}
-              <div ref={messagesEndRef} className="h-4" />
+              ))}
+              {status && <p className="sm:pl-11 text-sm text-muted-foreground animate-pulse">{status}…</p>}
             </div>
           )}
         </div>
       </main>
-
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-4 pb-6 bg-gradient-to-t from-background via-background to-background/80 backdrop-blur-md border-t border-white/5">
-        <div className="max-w-3xl mx-auto">
-          <ChatInput onSend={handleSendMessage} isLoading={isLoading} />
+      <div className="shrink-0 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/5">
+        <div className="max-w-3xl mx-auto space-y-2.5">
+          <PreferencesBar value={preferences} onChange={savePreferences} />
+          <ChatInput onSend={(text) => send(text)} onStop={stop} isLoading={busy} />
+          <p className="text-[11px] text-center text-muted-foreground">
+            FEAST uses AI and can make mistakes. Check labels for allergies. Don&apos;t share private details; free AI providers may keep chats.
+          </p>
         </div>
       </div>
     </div>

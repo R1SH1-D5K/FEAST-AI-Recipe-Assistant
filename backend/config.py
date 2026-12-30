@@ -1,65 +1,37 @@
-"""
-FEAST Backend Configuration
-"""
+"""Settings. Secrets come only from the environment (or backend/.env)."""
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
+
 from dotenv import load_dotenv
 
-# Load environment variables
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 
-# Base paths
-BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"
-DB_PATH = DATA_DIR / "recipes.db"
 
-# Ensure data directory exists
-DATA_DIR.mkdir(exist_ok=True)
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    url: str
+    key: str
+    model: str
 
-# OpenRouter Configuration
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
-LLM_MODEL = "google/gemma-3-27b-it:free"                                         # primary model via OpenRouter
-DEEPSEEK_MODEL = LLM_MODEL  # compatibility alias for legacy naming
 
-# LLM Settings
-LLM_TEMPERATURE = 0.7
-LLM_MAX_TOKENS = 1000
-LLM_TIMEOUT = 30
-LLM_MAX_RETRIES = 3
+def providers() -> list[Provider]:
+    """LLM providers in the order they are tried."""
+    found = []
+    if key := os.getenv("GEMINI_API_KEY"):
+        found.append(Provider(
+            "gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            key, os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")))
+    if key := os.getenv("OPENROUTER_API_KEY"):
+        models = os.getenv("OPENROUTER_MODELS", (
+            "nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free"))
+        found += [Provider("openrouter", "https://openrouter.ai/api/v1/chat/completions", key, m.strip())
+                  for m in models.split(",") if m.strip()]
+    return found
 
-# Search Settings
-MAX_CANDIDATES = 5
-MIN_INGREDIENT_MATCH_SCORE = 0.3
 
-# Spoonacular API Configuration
-SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY", "")
-SPOONACULAR_BASE_URL = "https://api.spoonacular.com"
-
-# TheMealDB API (legacy - kept for reference)
-MEALDB_API_URL = "https://www.themealdb.com/api/json/v1/1"
-
-# CORS - Frontend URLs
-CORS_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    os.getenv("FRONTEND_URL", ""),  # Production frontend URL
-]
-# Filter empty strings
-CORS_ORIGINS = [origin for origin in CORS_ORIGINS if origin]
-
-# Supported cuisines
-SUPPORTED_CUISINES = [
-    "american", "british", "canadian", "chinese", "croatian", "dutch",
-    "egyptian", "filipino", "french", "greek", "indian", "irish",
-    "italian", "jamaican", "japanese", "kenyan", "malaysian", "mexican",
-    "moroccan", "polish", "portuguese", "russian", "spanish", "thai",
-    "tunisian", "turkish", "vietnamese"
-]
-
-# Common allergens
-COMMON_ALLERGENS = [
-    "peanuts", "tree nuts", "dairy", "eggs", "gluten",
-    "shellfish", "fish", "soy", "sesame"
-]
+ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"] + [
+    o.strip().rstrip("/") for o in os.getenv("FRONTEND_URL", "").split(",") if o.strip()]
+REQUESTS_PER_MINUTE = int(os.getenv("REQUESTS_PER_MINUTE", "12"))
