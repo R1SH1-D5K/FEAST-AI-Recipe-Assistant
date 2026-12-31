@@ -114,8 +114,11 @@ def test_bad_tool_calls_do_not_crash(chat):
 
 def test_endless_tool_use_is_stopped(chat):
     search = [("search_recipes", {"query": "soup"})]
-    events = chat([search, search, search, "Done"], message="soup")
-    assert chat.seen[3]["tools"] == [] and events[-1][0] == "done"
+    events = chat([search, search, "Done"], message="soup")  # two searches fill the cards
+    assert chat.seen[1]["tools"] and chat.seen[2]["tools"] == [] and events[-1][0] == "done"
+    final = chat.seen[2]["messages"]
+    assert [m["role"] for m in final] == ["system", "user"]
+    assert "Reply to the user now" in final[0]["content"] and "total_matches" in final[0]["content"]
     assert len(of(events, "recipes")[-1]) <= 6
 
 
@@ -177,3 +180,50 @@ def test_daily_quota_is_reported_honestly_and_not_retried(monkeypatch):
     [(name, data)] = asyncio.run(turn())
     assert name == "error" and "tomorrow" in data["message"]
     assert tried == ["a"]
+
+
+def test_googles_daily_and_minute_limits_are_told_apart():
+    long_intro = "You exceeded your current quota. " * 40
+    daily = LLMUnavailable("HTTP 429", True, long_intro + "GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+    minute = LLMUnavailable("HTTP 429", True, long_intro + "GenerateRequestsPerMinutePerProjectPerModel-FreeTier")
+    assert daily.daily and not minute.daily
+
+
+def test_fruitless_tool_use_is_stopped(chat):
+    nothing = [("search_recipes", {"query": "soup", "cuisine": "Martian", "max_minutes": 1})]
+    events = chat([nothing, nothing, nothing, "Sorry"], message="soup")
+    assert chat.seen[3]["tools"] == [] and events[-1][0] == "done"
+
+
+def test_a_turn_never_ends_in_silence(chat):
+    search = [("search_recipes", {"query": "soup"})]
+    events = chat([search, search, search, search], message="soup")
+    assert "what I found" in "".join(of(events, "text")) and events[-1][0] == "done"
+
+
+def test_blank_reply_falls_through_to_the_next_model(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    import feast.llm as llm
+    from config import Provider
+
+    def answer(request):
+        words = ["\n", " "] if b'"blank"' in request.content else ["\n", "Hi", " there"]
+        lines = [f"data: {json.dumps({'choices': [{'delta': {'content': w}}]})}\n\n" for w in words]
+        return httpx.Response(200, text="".join(lines))
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(llm.httpx, "AsyncClient", lambda **_: real(transport=httpx.MockTransport(answer)))
+    monkeypatch.setattr(llm, "providers", lambda: [Provider("a", "http://x", "", "blank"), Provider("b", "http://x", "", "ok")])
+
+    async def go():
+        return [v async for k, v in llm.stream_chat([], []) if k == "text"]
+
+    assert "".join(asyncio.run(go())).strip() == "Hi there"
+
+
+def test_gluten_allergy_does_not_also_add_the_diet(chat):
+    events = chat([[("remember_restrictions", {"diets": ["gluten-free", "vegan"]})], "ok"], message="My son is coeliac")
+    assert of(events, "preferences")[-1] == {"allergies": ["gluten"], "avoid": [], "diets": ["vegan"]}

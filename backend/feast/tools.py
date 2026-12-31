@@ -44,8 +44,8 @@ SEARCH = {
             "diets": {"type": "array", "items": {"type": "string", "enum": [
                 "vegetarian", "vegan", "pescatarian", "gluten-free", "dairy-free"]},
                 "description": "Diets for this search only."},
-            "max_minutes": {"type": "integer", "description": "Total time limit in minutes."},
-            "max_calories": {"type": "integer", "description": "Calories per serving limit."},
+            "max_minutes": {"type": "integer", "description": "Only when the user states a time limit. Never guess one."},
+            "max_calories": {"type": "integer", "description": "Only when the user states a calorie limit. Never guess one."},
             "new_only": {"type": "boolean", "description": "Skip recipes already shown, for 'something else'."},
         }},
     },
@@ -130,10 +130,13 @@ class Turn:
         return describe(recipe)
 
     def _remember(self, raw: dict) -> dict:
+        before = self.preferences
         found = Preferences(diets=raw.get("diets") or [])
         for item in raw.get("avoid") or []:
             found = found.merged(resolve_restriction(str(item)))
-        before = self.preferences
+        # A gluten allergy already covers "gluten-free"; two chips would only confuse.
+        allergies = before.allergies + found.allergies
+        found.diets = [d for d in found.diets if d.removesuffix("-free") not in allergies]
         self.preferences = before.merged(found)
         if self.preferences != before:
             self.events.append(("preferences", self.preferences.model_dump()))

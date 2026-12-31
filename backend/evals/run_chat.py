@@ -3,6 +3,9 @@
     python evals/run_chat.py              # all cases not yet in results.json
     python evals/run_chat.py --limit 15   # stay inside a small free quota
     python evals/run_chat.py --fresh      # start again
+    python evals/run_chat.py --rpm 14     # stay under Gemini's 15 requests a minute
+
+Set OPENROUTER_MODELS=, to score Gemini alone.
 
 Finished cases are kept, so a run can continue the next day.
 """
@@ -14,7 +17,9 @@ import random
 import re
 import sys
 import time
+from collections import deque
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
@@ -22,11 +27,12 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 from cases import CASES  # noqa: E402
 from config import providers  # noqa: E402
 from feast import llm  # noqa: E402
-from feast.agent import ChatRequest, respond  # noqa: E402
+from feast.agent import ChatRequest, closing_line, respond  # noqa: E402
 from feast.allergens import ALLERGENS  # noqa: E402
 from feast.store import get_store  # noqa: E402
 
 RESULTS = HERE / "results.json"
+WAITS: list[float] = []  # time spent pacing, not counted as response time
 DIETS = ("vegetarian", "vegan", "pescatarian", "gluten-free", "dairy-free")
 
 
@@ -36,7 +42,7 @@ async def run(case: dict) -> dict:
         shown_recipe_ids=case.get("shown", []),
         history=[{"role": r, "content": c} for r, c in case.get("history", [])])
     out = {"text": "", "cards": [], "tools": [], "opened": None, "prefs": case.get("prefs", {}), "error": None}
-    start = time.time()
+    start, waited = time.time(), sum(WAITS)
     async for name, data in respond(request):
         if name == "text":
             out["text"] += data
@@ -50,12 +56,14 @@ async def run(case: dict) -> dict:
             out["tools"].append(data["tool"])
         elif name == "error":
             out["error"] = data["message"]
-    out["seconds"] = round(time.time() - start, 1)
+    canned = [closing_line(SimpleNamespace(opened=None, cards=c)) for c in ([], [1])]
+    out["fallback"] = out["text"] in canned or out["text"].startswith("Here's **")
+    out["seconds"] = round(time.time() - start - (sum(WAITS) - waited), 1)
     return out
 
 
 def score(case: dict, out: dict) -> dict[str, bool]:
-    store, checks = get_store(), {}
+    store, checks = get_store(), {"replied in words": bool(out["text"].strip()) and not out["fallback"]}
     cards = [store.get(i) for i in out["cards"]]
     searched = "search_recipes" in out["tools"]
     if case["search"] is not None:
@@ -93,6 +101,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=len(CASES))
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--rpm", type=int, help="most LLM requests per minute; runs one case at a time")
     args = parser.parse_args()
     assert set(ALLERGENS)
     done = {} if args.fresh or not RESULTS.exists() else json.loads(RESULTS.read_text("utf-8"))["cases"]
@@ -101,13 +110,22 @@ async def main() -> None:
     todo = [i for i in order if str(i) not in done][:args.limit]
     models, original = set(), llm._stream_one
 
+    sent: deque[float] = deque()
+
     async def tracked(provider, messages, tools):
+        if args.rpm:
+            if len(sent) == args.rpm and (wait := 61 - (time.time() - sent[0])) > 0:
+                WAITS.append(wait)
+                await asyncio.sleep(wait)
+            if len(sent) == args.rpm:
+                sent.popleft()
+            sent.append(time.time())
         async for item in original(provider, messages, tools):
             models.add(provider.model)
             yield item
 
     llm._stream_one = tracked
-    gate = asyncio.Semaphore(3)
+    gate = asyncio.Semaphore(1 if args.rpm else 3)
 
     async def one(i: int) -> None:
         async with gate:

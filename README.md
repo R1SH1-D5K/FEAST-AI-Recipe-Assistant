@@ -36,30 +36,29 @@ flowchart LR
 ## Results
 
 **Conversations.** `backend/evals/cases.py` holds 50 test conversations, scored by code rather than by another AI.
-The free quota ran out part-way, so **23 of the 50 have been scored so far, and all 23 passed**.
-Version 1 of FEAST used keyword rules to decide when to search. Its search logic, replayed on the same 23:
+Running on Gemini 3.5 Flash-Lite (free tier), FEAST passes **49 of 50**, with a median reply time of 4.5 seconds.
+Version 1 used keyword rules to decide when to search. Its search logic, replayed on the same conversations:
 
 | Check | Version 1 | Now |
 |---|---|---|
-| Searched when it should, and only then | 12/23 | 23/23 |
-| Saved a restriction the user mentioned | 1/2 | 2/2 |
-| Applied the restriction to recipes¹ | 3/7 | 7/7 |
+| Searched when it should, and only then | 26/47 | 47/47 |
+| Saved a restriction the user mentioned | 4/8 | 8/8 |
+| Applied the restriction to recipes¹ | 4/17 | 19/19 |
 
-¹ Version 1: the restriction was sent to the recipe API. Now: every recipe shown was checked.
-
-Median reply time was 2.6 seconds.
+¹ Version 1: the restriction was sent to the recipe API (counted only where a search was expected). Now: every recipe shown was checked.
 
 **Search.** On 40 hand-labelled queries, a right answer is in the top four for 85% with blended search, against 80% for keywords alone and 75% for meaning alone.
 
 **How far to trust this.** These are small sets written for this project, partly from version 1's known failures, so they favour the new version.
-Turns where every free model was down are not scored; they are retried later. Models used: Nemotron 3 Ultra and Nemotron 3.5 Super VL (free tier).
+Problems that earlier runs exposed were fixed, so this is not a blind test. Replies vary a little between runs.
+The miss is a dairy-free Italian dessert: FEAST correctly says it has none, but the test expects a recipe.
 
 ```bash
 cd backend
 python -m pytest                    # safety, search and chat tests; no key needed
 python evals/search_benchmark.py    # no key needed
 python evals/baseline_v1.py         # replays version 1; no key needed
-python evals/run_chat.py --limit 15 # live; continues where it stopped
+python evals/run_chat.py --rpm 13   # live, needs a key; continues where it stopped
 ```
 
 ## Run it
@@ -97,7 +96,7 @@ Create two Vercel projects from this repository:
 
 - **FEAST is not medical advice.** It filters by ingredient lists and can't know about a brand's recipe or cross-contamination. Always check labels.
 - It detects 11 allergen groups: gluten, dairy, egg, peanut, tree nut, soy, fish, shellfish, sesame, mustard and celery. For others, such as sulphites, it is told to say that it can't filter.
-- Free AI quotas are small (OpenRouter allows 50 requests a day, and a chat turn uses about two). Free providers may also keep chats, which the app says on screen.
+- Free AI quotas are small: Gemini allows 15 requests a minute and OpenRouter 50 a day, and a chat turn uses about two. Free providers may also keep chats, which the app says on screen.
 - TheMealDB recipes have no times, servings or nutrition, so they can't be scaled or found by a time limit.
 
 ## Credits and licence

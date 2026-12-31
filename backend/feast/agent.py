@@ -9,16 +9,16 @@ from pydantic import BaseModel, Field
 from .llm import LLMUnavailable, stream_chat
 from .preferences import Preferences, lasting_restrictions, turn_restrictions
 from .store import blocked_by, get_store
-from .tools import TOOLS, Turn, describe
+from .tools import MAX_CARDS, TOOLS, Turn, describe
 
 MAX_ROUNDS = 4
 
 SYSTEM = """You are FEAST, a warm, down-to-earth cooking companion.
 
 You work from a database of about 1,250 real recipes. Tools:
-- search_recipes: whenever the user wants something to cook. Search straight away instead of interviewing them.
+- search_recipes: whenever the user wants something to cook. Search straight away instead of interviewing them. One search is usually enough; search again only if the results miss the point.
 - open_recipe: when the user picks a recipe.
-- remember_restrictions: when they mention a lasting allergy, diet or food they won't eat.
+- remember_restrictions: when they mention a lasting allergy, diet or food they won't eat. Call it together with search_recipes when they also want food.
 
 Rules:
 - Only offer recipes that a tool returned in this conversation. Never invent one or its details.
@@ -69,6 +69,24 @@ def build_system(turn: Turn, open_recipe) -> str:
     return "\n".join(parts)
 
 
+def without_tools(messages: list[dict]) -> list[dict]:
+    """Restate this turn's tool results as plain text. With tool calls left in the
+    conversation, some models keep calling tools even when none are offered."""
+    results = [m["content"] for m in messages if m["role"] == "tool"]
+    system = "\n".join([messages[0]["content"], "\n## Tool results for this message", *results,
+                        "\nReply to the user now, in words."])
+    kept = [m for m in messages[1:] if m["role"] != "tool" and not m.get("tool_calls")]
+    return [{"role": "system", "content": system}, *kept]
+
+
+def closing_line(turn: Turn) -> str:
+    if turn.opened:
+        return f"Here's **{turn.opened.title}**. Ask me about any step, swap or timing."
+    if turn.cards:
+        return "Here's what I found. Tap a card for the full recipe."
+    return "I couldn't find a match for that. Try a different dish or ingredient."
+
+
 async def respond(request: ChatRequest) -> AsyncIterator[tuple[str, object]]:
     """Yield (event, data) pairs for the browser."""
     store = get_store()
@@ -86,8 +104,10 @@ async def respond(request: ChatRequest) -> AsyncIterator[tuple[str, object]]:
     said_something = False
     try:
         for round_number in range(MAX_ROUNDS):
-            # No tools on the last round, so the model has to answer.
-            tools = TOOLS if round_number < MAX_ROUNDS - 1 else []
+            # Once the cards are full or the rounds run out, the model has to answer.
+            tools = TOOLS if round_number < MAX_ROUNDS - 1 and len(turn.cards) < MAX_CARDS else []
+            if not tools:
+                messages = without_tools(messages)
             reply = {}
             async for kind, value in stream_chat(messages, tools):
                 if kind == "text":
@@ -95,7 +115,7 @@ async def respond(request: ChatRequest) -> AsyncIterator[tuple[str, object]]:
                     yield "text", value
                 else:
                     reply = value
-            if not reply.get("tool_calls"):
+            if not reply.get("tool_calls") or not tools:
                 break
             messages.append(reply)
             if said_something:
@@ -116,4 +136,6 @@ async def respond(request: ChatRequest) -> AsyncIterator[tuple[str, object]]:
             text = "I couldn't reach the AI model. Please try again."
         yield "error", {"message": text}
         return
+    if not said_something:  # some models end on a tool call instead of an answer
+        yield "text", closing_line(turn)
     yield "done", {}

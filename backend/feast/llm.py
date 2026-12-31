@@ -13,11 +13,11 @@ TIMEOUT = httpx.Timeout(45, connect=10)
 
 
 class LLMUnavailable(Exception):
-    def __init__(self, message: str, rate_limited: bool = False):
+    def __init__(self, message: str, rate_limited: bool = False, details: str = ""):
         super().__init__(message)
         self.rate_limited = rate_limited
         # Google and OpenRouter both name the quota in the error text.
-        self.daily = rate_limited and any(s in message.lower() for s in ("per-day", "perday", "per day"))
+        self.daily = rate_limited and any(s in (message + details).lower() for s in ("per-day", "perday", "per day"))
 
 
 async def stream_chat(messages: list[dict], tools: list[dict]) -> AsyncIterator[tuple[str, object]]:
@@ -60,8 +60,9 @@ async def _stream_one(provider: Provider, messages: list[dict], tools: list[dict
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         async with client.stream("POST", provider.url, json=body, headers=headers) as response:
             if response.status_code != 200:
-                detail = (await response.aread()).decode(errors="replace")[:300]
-                raise LLMUnavailable(f"HTTP {response.status_code}: {detail}", response.status_code == 429)
+                detail = (await response.aread()).decode(errors="replace")
+                raise LLMUnavailable(f"HTTP {response.status_code}: {detail[:300]}",
+                                     response.status_code == 429, detail)
             async for line in response.aiter_lines():
                 if not line.startswith("data:") or line.strip() == "data: [DONE]":
                     continue
@@ -73,11 +74,14 @@ async def _stream_one(provider: Provider, messages: list[dict], tools: list[dict
                 finish = chunk["choices"][0].get("finish_reason") or finish
                 delta = chunk["choices"][0].get("delta") or {}
                 if delta.get("content"):
+                    # Leading blank space is held back: a blank reply must count as empty.
+                    piece = delta["content"] if text.strip() else text + delta["content"]
                     text += delta["content"]
-                    yield "text", delta["content"]
+                    if text.strip():
+                        yield "text", piece
                 for part in delta.get("tool_calls") or []:
                     _merge_call(calls, part)
-    if not text and not calls:
+    if not text.strip() and not calls:
         raise LLMUnavailable(f"empty reply (finish_reason={finish})")
     message = {"role": "assistant", "content": text or None}
     if calls:
